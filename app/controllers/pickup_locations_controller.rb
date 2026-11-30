@@ -1,4 +1,6 @@
 class PickupLocationsController < ApplicationController
+  before_action :validate_token, only: [:create, :update, :delete]
+
   # Find all pickup_location and show them.
   def index
     show_only_available = params[:show_only_available].present? && params[:show_only_available] == 'true'
@@ -48,7 +50,31 @@ class PickupLocationsController < ApplicationController
   end
 
   def update
-    render json: {}, status: 501
+    # Get the attribute is_available from the request parameters
+    # Check if the is_available parameter is present and valid
+    is_available = params[:is_available]
+    if is_available.present? && !['true', 'false'].include?(is_available)
+      render json: {}, status: 400
+      return
+    end
+    objid = params[:id]
+    obj = PickupLocation.find_by_id(objid)
+    if obj
+      if is_available.present?
+        obj.is_available = is_available == 'true'
+        if obj.save
+          render json: {pickup_location: obj}, status: 200
+        else
+          render json: {}, status: 500
+        end
+      else
+        render json: {}, status: 400
+      end
+    else
+      render json: {}, status: 404
+    end
+  rescue => error
+    render json: {}, status: 500
   end
 
   def delete

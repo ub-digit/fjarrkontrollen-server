@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   get 'pickup_locations' => 'pickup_locations#index'
   get 'pickup_locations/:id' => 'pickup_locations#show', :constraints => { :id => /[0-9]+/ }
   get 'pickup_locations/:label' => 'pickup_locations#show_by_label', :constraints => { :label => /[A-Za-z\-]+/ }
+  put "pickup_locations/:id" => "pickup_locations#update", :constraints  => { :id => /[0-9]+/ }
 
   get 'customer_types' => 'customer_types#index'
   get 'customer_types/:id' => 'customer_types#show', :constraints => { :id => /[0-9]+/ }
