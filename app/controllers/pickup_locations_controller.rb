@@ -50,25 +50,25 @@ class PickupLocationsController < ApplicationController
   end
 
   def update
-    # Get the attribute is_available from the request parameters
-    # Check if the is_available parameter is present and valid
-    is_available = params[:is_available]
-    if is_available.present? && !['true', 'false'].include?(is_available)
+    location_params = params[:pickup_location]
+    is_available = if params.key?(:is_available)
+      params[:is_available]
+    elsif location_params.is_a?(ActionController::Parameters)
+      location_params[:is_available]
+    end
+
+    unless [true, false, 'true', 'false'].include?(is_available)
       render json: {}, status: 400
       return
     end
     objid = params[:id]
     obj = PickupLocation.find_by_id(objid)
     if obj
-      if is_available.present?
-        obj.is_available = is_available == 'true'
-        if obj.save
-          render json: {pickup_location: obj}, status: 200
-        else
-          render json: {}, status: 500
-        end
+      obj.is_available = is_available == true || is_available == 'true'
+      if obj.save
+        render json: {pickup_location: obj}, status: 200
       else
-        render json: {}, status: 400
+        render json: {}, status: 500
       end
     else
       render json: {}, status: 404
