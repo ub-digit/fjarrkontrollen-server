@@ -153,4 +153,36 @@ class Koha
     Rails.logger.error "Leaving Koha#delete_bib_and_item, exception: #{e}"
     return false
   end
+
+  def self.get_branches
+    Rails.logger.info "Entering Koha#get_branches"
+
+    userid = Illbackend::Application.config.koha[:userid]
+    password = Illbackend::Application.config.koha[:password]
+    params = {login_userid: userid, login_password: password}
+    response = RestClient.get Illbackend::Application.config.koha[:get_branches_url], :params => params
+
+    if response.code != 200
+      Rails.logger.error "Leaving Koha#get_branches, error: response code from Koha: #{response.code}"
+      return false
+    end
+    if !response.body.include?("branches")
+      Rails.logger.error "Leaving Koha#get_branches, error: response body from Koha: #{response.body}"
+      return false
+    end
+
+    # Return the parsed branches from the XML response
+    branches = Nokogiri::XML(response.body).xpath("//branches").map do |branch|
+      {
+        branchcode: branch.at_xpath("branchcode")&.text,
+        branchip: branch.at_xpath("branchip")&.text
+      }
+    end
+    Rails.logger.info "Leaving Koha#get_branches, success: #{branches}"
+    return branches
+
+  rescue RestClient::ResourceNotFound, RestClient::BadRequest, URI::InvalidURIError => e
+    Rails.logger.error "Leaving Koha#get_branches, exception: #{e}"
+    return false
+  end
 end

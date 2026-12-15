@@ -25,7 +25,13 @@ class SessionController < ApplicationController
     token = params[:id]
     token_object = AccessToken.find_by_token(token)
     if token_object && token_object.user.validate_token(token)
-      render json: {user: token_object.user, access_token: token, token_type: "bearer"}
+      session_user = token_object.user
+      ip_based_pickup_location = get_ip_based_pickup_location
+      if ip_based_pickup_location
+        # Update user pickup location in this session
+        session_user.pickup_location = ip_based_pickup_location
+      end
+      render json: {user: session_user, access_token: token, token_type: "bearer"}
     else
       # TODO: Inconsistent error format
       render json: {error: "Invalid session"}, status: 401
@@ -129,12 +135,39 @@ class SessionController < ApplicationController
   end
 
   def authenticated_user_response(username)
-    user = User.find_by_xkonto(username)
-    if user
-      token_object = user.generate_token()
-      render json: {user: user, access_token: token_object.token, token_type: "bearer"}
+    session_user = User.find_by_xkonto(username)
+    if session_user
+      token_object = session_user.generate_token()
+      ip_based_pickup_location = get_ip_based_pickup_location
+      if ip_based_pickup_location
+        # Update user pickup location in this session
+        session_user.pickup_location = ip_based_pickup_location
+      end
+      render json: {user: session_user, access_token: token_object.token, token_type: "bearer"}
     else
       render json: {error: {msg: "User not found"}}, status: 401
     end
+  end
+
+  def get_ip_based_pickup_location
+    # If Koha.get_branches crashes or returns nil, handle it gracefully
+    branches = Koha.get_branches
+    return nil unless branches
+    client_ip = request.remote_ip
+
+    # Loop through branches and find the one matching the client IP
+    branches.each do |branch|
+      # branch[:branchip] contains space separated IPs
+      branch[:branchip].split.each do |ip|
+        Rails.logger.debug("Checking IP #{ip} against client IP #{client_ip}")
+        if ip == client_ip
+          # Return the pickup location or nil if not found
+          return PickupLocation.find_by_code(branch[:branchcode])
+        end
+      end
+    end
+
+    # If no matching branch is found, return nil
+    nil
   end
 end
