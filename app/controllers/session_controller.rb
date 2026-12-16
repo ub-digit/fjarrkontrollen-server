@@ -157,7 +157,7 @@ class SessionController < ApplicationController
 
     # Loop through branches and find the one matching the client IP
     branches.each do |branch|
-      # branch[:branchip] contains space separated IPs
+      next if branch[:branchip].blank?
       branch[:branchip].split.each do |ip|
         Rails.logger.debug("Checking IP #{ip} against client IP #{client_ip}")
         if ip == client_ip
