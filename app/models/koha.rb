@@ -181,7 +181,7 @@ class Koha
     Rails.logger.info "Leaving Koha#get_branches, success: #{branches}"
     return branches
 
-  rescue RestClient::ResourceNotFound, RestClient::BadRequest, URI::InvalidURIError => e
+  rescue => e
     Rails.logger.error "Leaving Koha#get_branches, exception: #{e}"
     return false
   end
