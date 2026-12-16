@@ -32,7 +32,8 @@ Illbackend::Application.config.koha = {
   :password => ENV["ILL_KOHA_PASSWORD"],
   :create_bib_and_item_url => ENV["ILL_KOHA_SVC_URL"] + '/ill/add',
   :delete_bib_and_item_url => ENV["ILL_KOHA_SVC_URL"] + '/ill/remove',
-  :update_bib_and_item_url => ENV["ILL_KOHA_SVC_URL"] + '/ill/update'
+  :update_bib_and_item_url => ENV["ILL_KOHA_SVC_URL"] + '/ill/update',
+  :get_branches_url => ENV["ILL_KOHA_SVC_URL"] + '/branches/list'
 }
 
 Illbackend::Application.config.export = {
